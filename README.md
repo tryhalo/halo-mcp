@@ -1,0 +1,94 @@
+# Halo MCP server
+
+Send money in Korea by asking Claude, ChatGPT or any MCP client. Your AI agent finds the recipient and creates the send request; you approve every send with Face ID in the Halo app.
+
+- Endpoint: `https://mcp.tryhalo.now/`
+- MCP Registry name: `now.tryhalo/halo`
+- Docs: [English reference](https://tryhalo.now/docs/mcp/en) · [한국어 안내](https://tryhalo.now/docs/mcp)
+- Website: [tryhalo.now](https://tryhalo.now)
+
+This repository holds the public documentation for the hosted server. The server itself runs at the endpoint above; there is nothing to install.
+
+## What you can ask
+
+> "What's my Halo balance?"
+> "Send 24,000 won to Minji for dinner."
+> "Split 90,000 won between Seoyeon, Junho and Minjun."
+> "Did the money to Seoyeon go through?"
+
+> "Halo 잔액 얼마야?"
+> "민지한테 저녁값 24,000원 보내줘."
+> "90,000원을 서연, 준호, 민준이랑 나눠서 보내줘."
+
+## How a send works
+
+1. You ask your agent to send money.
+2. The agent finds the recipient in your Halo contacts and calls `request_send` (or `request_send_batch` for a group).
+3. The request waits in the Halo app. Nothing moves until you approve it with Face ID. You can reject it, and it expires after 24 hours.
+4. Once approved, the money goes to the recipient's bank account or Halo balance. Someone without a known account gets a claim link by text message.
+
+The agent never sees your passkey, and phone and account numbers reach it only masked.
+
+## Connect
+
+You need a Halo account (Korea residents, 19 or older), made in the Halo app.
+
+**Claude**: Settings > Connectors > Add custom connector, paste `https://mcp.tryhalo.now/`, then sign in to Halo and tap Allow. Halo is also listed in the Claude connector directory.
+
+**Claude Code**:
+
+```bash
+claude mcp add --transport http halo https://mcp.tryhalo.now/
+```
+
+**ChatGPT and other MCP clients**: add a remote MCP server (custom connector) with the URL `https://mcp.tryhalo.now/` and sign in when asked.
+
+## Protocol
+
+- Transport: Streamable HTTP, stateless, JSON responses
+- Protocol versions: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05
+- Auth: OAuth 2.1 with PKCE (S256) and Dynamic Client Registration; public clients; rotating refresh tokens
+- Authorization server: `https://tryhalo.now`
+- Signing in never creates a Halo account; you revoke an agent in the Halo app and access stops at once
+
+## Scopes
+
+| Scope | Allows |
+|---|---|
+| `halo.read` | See the balance, recent activity and the status of send requests |
+| `halo.send_request` | Find, list and save contacts, and create send requests you approve with Face ID |
+
+An agent can't change its own scopes. `tools/list` returns only the tools the token's scopes allow.
+
+## Tools
+
+| Tool | What it does | Class | Scope |
+|---|---|---|---|
+| `get_balance` | Shows how much you can send now | Read | `halo.read` |
+| `list_activity` | Recent money sent and received, and where each send is | Read | `halo.read` |
+| `get_send_request` | Status of a send request this agent made | Read | `halo.read` |
+| `find_contact` | Finds a contact by name or nickname | Read | `halo.send_request` |
+| `choose_send_method` | Asks whether to send to a new recipient by number or by account | Read | `halo.send_request` |
+| `list_contacts` | Lists your contacts | Read | `halo.send_request` |
+| `get_permissions` | Shows what this agent may do | Read | none |
+| `list_my_actions` | Send requests this agent made and how each was decided | Read | none |
+| `add_contact` | Saves a person to your contacts | Write | `halo.send_request` |
+| `update_contact` | Updates a contact's number or account | Write | `halo.send_request` |
+| `submit_feedback` | Sends feedback to the Halo team | Write | none |
+| `request_send` | Creates a send request to one person, approved in the app with Face ID | Sensitive write | `halo.send_request` |
+| `request_send_batch` | Creates one send request for 2 to 100 people, approved together | Sensitive write | `halo.send_request` |
+
+Inputs, outputs, statuses, errors and limits are in the [English reference](https://tryhalo.now/docs/mcp/en).
+
+## Limits
+
+- At most 10 send requests waiting for approval per user
+- A batch has 2 to 100 recipients
+- A request expires 24 hours after it is made
+- Every send counts toward your own Halo account limits, whichever agent made it
+
+## Support
+
+support@tryhalo.now · [Privacy](https://tryhalo.now/legal/privacy) · [Terms](https://tryhalo.now/legal/terms)
+
+Halo is operated by Halo Inc. (주식회사 헤일로), Seoul. Halo is not a bank; a Halo balance is a prepaid payment instrument, not a bank deposit.
