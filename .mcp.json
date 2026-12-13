@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "halo": {
+      "type": "http",
       "url": "https://mcp.tryhalo.now/"
     }
   }
