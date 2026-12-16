@@ -92,3 +92,5 @@ Inputs, outputs, statuses, errors and limits are in the [English reference](http
 support@tryhalo.now · [Privacy](https://tryhalo.now/legal/privacy) · [Terms](https://tryhalo.now/legal/terms)
 
 Halo is operated by Halo Inc. (주식회사 헤일로), Seoul. Halo is not a bank; a Halo balance is a prepaid payment instrument, not a bank deposit.
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/tryhalo-halo-mcp-a9stg4?v=b3b4263259513a2c536cac3a63161878)](https://m8ven.ai/mcp/tryhalo-halo-mcp-a9stg4?s=readme)
