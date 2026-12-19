@@ -1,6 +1,6 @@
 # Halo MCP server
 
-Send money in Korea by asking Claude, ChatGPT or any MCP client. Your AI agent finds the recipient and creates the send request; you approve every send with Face ID in the Halo app.
+Send money in Korea by asking Claude, ChatGPT or any MCP client. Your AI agent finds the recipient and creates the send request, or asks friends to pay you back for a shared bill; you approve every request with your passkey in the Halo app.
 
 - Endpoint: `https://mcp.tryhalo.now/`
 - MCP Registry name: `now.tryhalo/halo`
@@ -15,19 +15,28 @@ This repository holds the public documentation for the hosted server. The server
 > "Send 24,000 won to Minji for dinner."
 > "Split 90,000 won between Seoyeon, Junho and Minjun."
 > "Did the money to Seoyeon go through?"
+> "Ask Seoyeon, Junho and Minjun to settle last night's 120,000 won dinner, me included."
 
 > "Halo 잔액 얼마야?"
 > "민지한테 저녁값 24,000원 보내줘."
 > "90,000원을 서연, 준호, 민준이랑 나눠서 보내줘."
+> "어제 회식 12만원 4명 1/n 정산해줘."
 
 ## How a send works
 
 1. You ask your agent to send money.
 2. The agent finds the recipient in your Halo contacts and calls `request_send` (or `request_send_batch` for a group).
-3. The request waits in the Halo app. Nothing moves until you approve it with Face ID. You can reject it, and it expires after 24 hours.
+3. The request waits in the Halo app. Nothing moves until you approve it with your passkey. You can reject it, and it expires after 24 hours.
 4. Once approved, the money goes to the recipient's bank account or Halo balance. Someone without a known account gets a claim link by text message.
 
 The agent never sees your passkey, and phone and account numbers reach it only masked.
+
+## How a settle request works
+
+1. You ask your agent to get money back, for example to split a bill.
+2. The agent calls `ask_to_settle` once with everyone, giving the total (split evenly) or each person's amount, and whether your own share is in the total.
+3. You approve the whole list once in the Halo app with your passkey. Nothing leaves your balance.
+4. Each person is asked to pay their share. Reminders go on day 3 and day 7 unless you ask otherwise, and the agent can stop asking with `cancel_request`.
 
 ## Connect
 
@@ -56,7 +65,7 @@ claude mcp add --transport http halo https://mcp.tryhalo.now/
 | Scope | Allows |
 |---|---|
 | `halo.read` | See the balance, recent activity and the status of send requests |
-| `halo.send_request` | Find, list and save contacts, and create send requests you approve with Face ID |
+| `halo.send_request` | Find, list and save contacts, and create send requests (to one person or many at once) and settle requests, each approved in the app with your passkey |
 
 An agent can't change its own scopes. `tools/list` returns only the tools the token's scopes allow.
 
@@ -75,7 +84,9 @@ An agent can't change its own scopes. `tools/list` returns only the tools the to
 | `add_contact` | Saves a person to your contacts | Write | `halo.send_request` |
 | `update_contact` | Updates a contact's number or account | Write | `halo.send_request` |
 | `submit_feedback` | Sends feedback to the Halo team | Write | none |
-| `request_send` | Creates a send request to one person, approved in the app with Face ID | Sensitive write | `halo.send_request` |
+| `request_send` | Creates a send request to one person, approved in the app with your passkey | Sensitive write | `halo.send_request` |
+| `ask_to_settle` | Asks one or more people to pay you, approved once in the app with your passkey | Write | `halo.send_request` |
+| `cancel_request` | Cancels a settle request this agent made, or stops asking those who haven't paid | Write | `halo.send_request` |
 | `request_send_batch` | Creates one send request for 2 to 100 people, approved together | Sensitive write | `halo.send_request` |
 
 Inputs, outputs, statuses, errors and limits are in the [English reference](https://tryhalo.now/docs/mcp/en).
