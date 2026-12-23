@@ -38,6 +38,13 @@ The agent never sees your passkey, and phone and account numbers reach it only m
 3. You approve the whole list once in the Halo app with your passkey. Nothing leaves your balance.
 4. Each person is asked to pay their share. Reminders go on day 3 and day 7 unless you ask otherwise, and the agent can stop asking with `cancel_request`.
 
+## How a recurring or scheduled send works
+
+1. You ask your agent to send a fixed amount later: once on a date, or daily, weekly or monthly.
+2. The agent calls `request_scheduled_send`. Nothing is set up until you approve it once in the Halo app with your passkey; the request expires after 24 hours.
+3. From then on, each run sends exactly that amount to that recipient with no further approval.
+4. You can ask the agent to stop it for good with `stop_scheduled_send`. A new amount or recipient needs a new request and a new approval.
+
 ## Connect
 
 You need a Halo account (Korea residents, 19 or older), made in the Halo app.
@@ -64,8 +71,8 @@ claude mcp add --transport http halo https://mcp.tryhalo.now/
 
 | Scope | Allows |
 |---|---|
-| `halo.read` | See the balance, recent activity and the status of send requests |
-| `halo.send_request` | Find, list and save contacts, and create send requests (to one person or many at once) and settle requests, each approved in the app with your passkey |
+| `halo.read` | See the balance, recent activity, the status of send requests, and recurring and scheduled sends |
+| `halo.send_request` | Find, list and save contacts, and create send requests (to one person or many at once), settle requests, and recurring or scheduled sends, each approved in the app with your passkey; cancel requests and stop recurring or scheduled sends |
 
 An agent can't change its own scopes. `tools/list` returns only the tools the token's scopes allow.
 
@@ -76,6 +83,7 @@ An agent can't change its own scopes. `tools/list` returns only the tools the to
 | `get_balance` | Shows how much you can send now | Read | `halo.read` |
 | `list_activity` | Recent money sent and received, and where each send is | Read | `halo.read` |
 | `get_send_request` | Status of a send request this agent made | Read | `halo.read` |
+| `list_scheduled_sends` | Your recurring and scheduled sends, with the next run and recent runs | Read | `halo.read` |
 | `find_contact` | Finds a contact by name or nickname | Read | `halo.send_request` |
 | `choose_send_method` | Asks whether to send to a new recipient by number or by account | Read | `halo.send_request` |
 | `list_contacts` | Lists your contacts | Read | `halo.send_request` |
@@ -86,14 +94,16 @@ An agent can't change its own scopes. `tools/list` returns only the tools the to
 | `submit_feedback` | Sends feedback to the Halo team | Write | none |
 | `request_send` | Creates a send request to one person, approved in the app with your passkey | Sensitive write | `halo.send_request` |
 | `ask_to_settle` | Asks one or more people to pay you, approved once in the app with your passkey | Write | `halo.send_request` |
-| `cancel_request` | Cancels a settle request this agent made, or stops asking those who haven't paid | Write | `halo.send_request` |
+| `cancel_request` | Cancels a send or settle request this agent made that is still waiting for approval, or stops asking those who haven't paid an approved settle request | Write | `halo.send_request` |
 | `request_send_batch` | Creates one send request for 2 to 100 people, approved together | Sensitive write | `halo.send_request` |
+| `request_scheduled_send` | Requests a recurring or scheduled send of a fixed amount, approved once in the app with your passkey | Sensitive write | `halo.send_request` |
+| `stop_scheduled_send` | Stops a recurring or scheduled send for good | Write | `halo.send_request` |
 
 Inputs, outputs, statuses, errors and limits are in the [English reference](https://tryhalo.now/docs/mcp/en).
 
 ## Limits
 
-- At most 10 send requests waiting for approval per user
+- At most 10 send requests waiting for approval per user, and at most 10 recurring or scheduled sends waiting for approval
 - A batch has 2 to 100 recipients
 - A request expires 24 hours after it is made
 - Every send counts toward your own Halo account limits, whichever agent made it
