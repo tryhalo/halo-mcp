@@ -49,7 +49,7 @@ The agent never sees your passkey, and phone and account numbers reach it only m
 
 You need a Halo account (Korea residents, 19 or older), made in the Halo app.
 
-**Claude**: Settings > Connectors > Add custom connector, paste `https://mcp.tryhalo.now/`, then sign in to Halo and tap Allow. Halo is also listed in the Claude connector directory.
+**Claude**: Settings > Connectors > Add custom connector, paste `https://mcp.tryhalo.now/`, then tap Connect (연결하기) on Halo's page and confirm with your passkey. On a computer without your passkey, scan the QR code on that page with your phone. Halo is also listed in the [Claude connector directory](https://claude.ai/directory/connectors/halo).
 
 **Claude Code**:
 
@@ -57,7 +57,9 @@ You need a Halo account (Korea residents, 19 or older), made in the Halo app.
 claude mcp add --transport http halo https://mcp.tryhalo.now/
 ```
 
-**ChatGPT and other MCP clients**: add a remote MCP server (custom connector) with the URL `https://mcp.tryhalo.now/` and sign in when asked.
+**ChatGPT**: connect Halo from its page in [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b1bb0baff108191a663bd8be063c730), then tap Connect (연결하기) on Halo's page and confirm with your passkey, or scan the QR code there, as with Claude.
+
+**Other MCP clients**: add a remote MCP server (custom connector) with the URL `https://mcp.tryhalo.now/` and approve the connection on Halo's page when it opens.
 
 ## Protocol
 
@@ -71,8 +73,8 @@ claude mcp add --transport http halo https://mcp.tryhalo.now/
 
 | Scope | Allows |
 |---|---|
-| `halo.read` | See the balance, recent activity, the status of send requests, and recurring and scheduled sends |
-| `halo.send_request` | Find, list and save contacts, and create send requests (to one person or many at once), settle requests, and recurring or scheduled sends, each approved in the app with your passkey; cancel requests and stop recurring or scheduled sends |
+| `halo.read` | See the balance, recent activity, the status of requests, and recurring and scheduled sends |
+| `halo.send_request` | Find and list contacts; ask to save or change a contact, and create send requests (to one person or many at once), settle requests, and recurring or scheduled sends, each approved in the app with your passkey; cancel requests and stop recurring or scheduled sends |
 
 An agent can't change its own scopes. `tools/list` returns only the tools the token's scopes allow.
 
@@ -82,19 +84,19 @@ An agent can't change its own scopes. `tools/list` returns only the tools the to
 |---|---|---|---|
 | `get_balance` | Shows how much you can send now | Read | `halo.read` |
 | `list_activity` | Recent money sent and received, and where each send is | Read | `halo.read` |
-| `get_send_request` | Status of a send request this agent made | Read | `halo.read` |
+| `get_send_request` | Status of a request this agent made: a send, settle request, recurring or scheduled send, or contact | Read | `halo.read` |
 | `list_scheduled_sends` | Your recurring and scheduled sends, with the next run and recent runs | Read | `halo.read` |
 | `find_contact` | Finds a contact by name or nickname | Read | `halo.send_request` |
 | `choose_send_method` | Asks whether to send to a new recipient by number or by account | Read | `halo.send_request` |
 | `list_contacts` | Lists your contacts | Read | `halo.send_request` |
 | `get_permissions` | Shows what this agent may do | Read | none |
-| `list_my_actions` | Send requests this agent made and how each was decided | Read | none |
-| `add_contact` | Saves a person to your contacts | Write | `halo.send_request` |
-| `update_contact` | Updates a contact's number or account | Write | `halo.send_request` |
+| `list_my_actions` | Sends, settle requests, and recurring or scheduled sends this agent asked for, and where each stands | Read | none |
+| `add_contact` | Asks to save a person to your contacts; saved once you approve it in the app with your passkey | Write | `halo.send_request` |
+| `update_contact` | Asks to change a contact's number or account; changed once you approve it in the app with your passkey | Write | `halo.send_request` |
 | `submit_feedback` | Sends feedback to the Halo team | Write | none |
 | `request_send` | Creates a send request to one person, approved in the app with your passkey | Sensitive write | `halo.send_request` |
 | `ask_to_settle` | Asks one or more people to pay you, approved once in the app with your passkey | Write | `halo.send_request` |
-| `cancel_request` | Cancels a send or settle request this agent made that is still waiting for approval, or stops asking those who haven't paid an approved settle request | Write | `halo.send_request` |
+| `cancel_request` | Cancels a request this agent made that is still waiting for approval (send, settle, recurring or scheduled send, or contact), or stops asking those who haven't paid an approved settle request | Write | `halo.send_request` |
 | `request_send_batch` | Creates one send request for 2 to 100 people, approved together | Sensitive write | `halo.send_request` |
 | `request_scheduled_send` | Requests a recurring or scheduled send of a fixed amount, approved once in the app with your passkey | Sensitive write | `halo.send_request` |
 | `stop_scheduled_send` | Stops a recurring or scheduled send for good | Write | `halo.send_request` |
