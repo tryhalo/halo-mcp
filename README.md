@@ -34,9 +34,9 @@ The agent never sees your passkey, and phone and account numbers reach it only m
 ## How a settle request works
 
 1. You ask your agent to get money back, for example to split a bill.
-2. The agent calls `ask_to_settle` once with everyone, giving the total (split evenly) or each person's amount, and whether your own share is in the total.
+2. The agent calls `ask_to_settle` once with everyone, giving the total (split evenly) or each person's amount. With a total, you are counted in unless you say otherwise, and the approval screen shows your own share.
 3. You approve the whole list once in the Halo app with your passkey. Nothing leaves your balance.
-4. Each person is asked to pay their share. Reminders go on day 3 and day 7 unless you ask otherwise, and the agent can stop asking with `cancel_request`.
+4. Each person is asked to pay their share. People with the Halo app get a notification and pay from their Halo balance; people without it get one text message with your bank account. Automatic reminders go on day 3 and day 7 unless you ask otherwise, only to people with the app. The agent can stop asking with `cancel_request`.
 
 ## How a recurring or scheduled send works
 
@@ -65,7 +65,7 @@ claude mcp add --transport http halo https://mcp.tryhalo.now/
 
 - Transport: Streamable HTTP, stateless, JSON responses
 - Protocol versions: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05
-- Auth: OAuth 2.1 with PKCE (S256) and Dynamic Client Registration; public clients; rotating refresh tokens
+- Auth: OAuth 2.1 with PKCE (S256); Dynamic Client Registration (public clients, no secret) or a client metadata document URL as the `client_id` (with a `jwks_uri`, signed in with `private_key_jwt`); rotating refresh tokens
 - Authorization server: `https://tryhalo.now`
 - Signing in never creates a Halo account; you revoke an agent in the Halo app and access stops at once
 
