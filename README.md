@@ -36,7 +36,7 @@ The agent never sees your passkey, and phone and account numbers reach it only m
 1. You ask your agent to get money back, for example to split a bill.
 2. The agent calls `ask_to_settle` once with everyone, giving the total (split evenly) or each person's amount. With a total, you are counted in unless you say otherwise, and the approval screen shows your own share.
 3. You approve the whole list once in the Halo app with your passkey. Nothing leaves your balance.
-4. Each person is asked to pay their share. People with the Halo app get a notification and pay from their Halo balance; people without it get one text message with your bank account. Automatic reminders go on day 3 and day 7 unless you ask otherwise, only to people with the app. The agent can stop asking with `cancel_request`.
+4. Each person is asked to pay their share. People the Halo app can notify get a notification and pay from their Halo balance; people without the app, or with its notifications off, get one text message with your bank account. Automatic reminders go on day 3 and day 7 unless you ask otherwise, only to people the app can notify. The agent can stop asking with `cancel_request`.
 
 ## How a recurring or scheduled send works
 
